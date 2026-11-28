@@ -11,9 +11,12 @@ const redirects = legacyRedirects(articles);
 
 export default defineNuxtConfig({
   ssr: true,
-  components: true,
+  components: [
+    { path: "~/components/prose", global: true, pathPrefix: false },
+    "~/components",
+  ],
   css: ["~/assets/css/tailwind.css"],
-  modules: ["./modules/content", "@comark/nuxt"],
+  modules: ["./modules/content", "@comark/vue"],
 
   app: {
     head: {
