@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{a as e,d as t,l as n,o as r,u as i}from"#entry";function a({title:a,description:o,path:s,image:c}){let l=r(a),u=e(c,s),d=n(s);t({title:l,description:o,ogTitle:l,ogDescription:o,ogImage:u,ogUrl:d,twitterCard:`summary_large_image`,twitterTitle:l,twitterDescription:o,twitterImage:u}),i({link:[{rel:`canonical`,href:d}]})}export{a as t};
