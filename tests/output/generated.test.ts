@@ -31,6 +31,14 @@ test("all public routes and published articles have HTML and current canonicals"
   }
 });
 
+test("article code blocks are highlighted in the generated HTML", () => {
+  const html = read("blog/nuxt-content-rss-feed/index.html");
+  assert.match(
+    html,
+    /<pre class="[^"]*\bshiki\b[^"]*\btokyo-night\b[^>]*>[\s\S]*?<span style="color:#[\da-f]{6}"/i,
+  );
+});
+
 test("static social images match page sections and preserve article covers", async () => {
   const assertImages = (html: string, image: string, path: string) => {
     assert.ok(html.includes(`property="og:image" content="${image}"`), path);

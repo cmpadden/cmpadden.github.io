@@ -1,3 +1,4 @@
+import highlight from "@comark/plugin-shiki";
 import {
   addServerScanDir,
   addServerTemplate,
@@ -5,7 +6,6 @@ import {
   defineNuxtModule,
 } from "@nuxt/kit";
 import { parseMarkdown } from "comark";
-import highlight from "comark/plugins/highlight";
 import tokyoNight from "shiki/themes/tokyo-night.mjs";
 import type { BlogArticle } from "../shared/types/article";
 import { loadArticleSources } from "./content/manifest";

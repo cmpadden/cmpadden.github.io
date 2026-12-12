@@ -1,15 +1,23 @@
 import { test, expect, type Page } from "@playwright/test";
 
-async function navigate(page: Page, path: string) {
-  await page.evaluate(async (to) => {
-    const element = document.querySelector("#__nuxt") as Element & {
-      __vue_app__: {
-        config: {
-          globalProperties: { $router: { push(to: string): Promise<void> } };
-        };
-      };
+type NuxtRoot = Element & {
+  __vue_app__?: {
+    config: {
+      globalProperties: { $router: { push(to: string): Promise<void> } };
     };
-    await element.__vue_app__.config.globalProperties.$router.push(to);
+  };
+};
+
+async function navigate(page: Page, path: string) {
+  await page.waitForFunction(() => {
+    const root = document.querySelector<NuxtRoot>("#__nuxt");
+    return Boolean(root?.__vue_app__?.config.globalProperties.$router);
+  });
+  await page.evaluate(async (to) => {
+    const root = document.querySelector<NuxtRoot>("#__nuxt");
+    const router = root?.__vue_app__?.config.globalProperties.$router;
+    if (!router) throw new Error("Nuxt router is not mounted");
+    await router.push(to);
   }, path);
 }
 
@@ -402,6 +410,10 @@ test("MIDI listener ownership survives reconnects and hot-plugging", async ({
           }
         ).__midi.state,
     );
+  // The router can finish before Nuxt unmounts the outgoing page.
+  const expectListenerCleanup = () =>
+    expect.poll(state).toMatchObject({ listeners: 0, stateListeners: 0 });
+
   await page.goto("/experiments/midi/");
   await page.getByRole("button", { name: "Enable MIDI" }).click();
   await expect.poll(async () => (await state()).listeners).toBe(1);
@@ -414,8 +426,7 @@ test("MIDI listener ownership survives reconnects and hot-plugging", async ({
     page.getByRole("cell", { name: "Note On", exact: true }),
   ).toBeVisible();
   await navigate(page, "/experiments/chords/");
-  expect((await state()).listeners).toBe(0);
-  expect((await state()).stateListeners).toBe(0);
+  await expectListenerCleanup();
   await page.getByRole("button", { name: "Enable MIDI" }).click();
   await expect.poll(async () => (await state()).listeners).toBe(1);
   await page.evaluate(() => {
@@ -461,8 +472,7 @@ test("MIDI listener ownership survives reconnects and hot-plugging", async ({
   });
   expect((await state()).listeners).toBe(1);
   await navigate(page, "/talks/");
-  expect((await state()).listeners).toBe(0);
-  expect((await state()).stateListeners).toBe(0);
+  await expectListenerCleanup();
   await page.evaluate(() => {
     (
       window as unknown as { __midi: { state: { deferred: boolean } } }
@@ -470,16 +480,16 @@ test("MIDI listener ownership survives reconnects and hot-plugging", async ({
   });
   await navigate(page, "/experiments/midi/");
   await page.getByRole("button", { name: "Enable MIDI" }).click();
-  await expect(page.getByRole("button", { name: "Connecting…" })).toBeVisible();
+  const connecting = page.getByRole("button", { name: "Connecting…" });
+  await expect(connecting).toBeVisible();
   await navigate(page, "/talks/");
+  await expect(connecting).toHaveCount(0);
   await page.evaluate(() => {
     (
       window as unknown as { __midi: { state: { resolve(): void } } }
     ).__midi.state.resolve();
   });
-  await page.waitForTimeout(50);
-  expect((await state()).listeners).toBe(0);
-  expect((await state()).stateListeners).toBe(0);
+  expect(await state()).toMatchObject({ listeners: 0, stateListeners: 0 });
 });
 
 test("direct unknown pages return 404, and primary routes hydrate cleanly", async ({

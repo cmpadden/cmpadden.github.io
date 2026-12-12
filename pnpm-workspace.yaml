@@ -1,0 +1,15 @@
+allowBuilds:
+  esbuild: true
+
+# Remove these once the parent packages adopt the patched ranges.
+overrides:
+  "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
+  "readdir-glob>minimatch": "^11.0.12"
+  "glob@14>minimatch": "^11.0.12"
+  "@mapbox/node-pre-gyp>tar": "^8.1.7"
+
+# Temporary, version-specific exceptions for the new Comark release.
+minimumReleaseAgeExclude:
+  - "@comark/plugin-shiki@0.10.1"
+  - "@comark/vue@0.10.1"
+  - comark@0.10.1
