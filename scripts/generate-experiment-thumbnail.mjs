@@ -6,10 +6,44 @@ import { basename, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { experimentLinks } from "../data/experiments.mjs";
+import { renderConwayTrace } from "./thumbnail-recipes/conway-trace.mjs";
+import {
+  renderDarkroom,
+  renderMountains,
+  renderWaves,
+} from "./thumbnail-recipes/optical-covers.mjs";
+import { renderSpectrogramSweep } from "./thumbnail-recipes/spectrogram-sweep.mjs";
+import {
+  renderDotfileLinks,
+  renderMatrixProduct,
+  renderSequenceWalk,
+  renderWindowSnap,
+} from "./thumbnail-recipes/structural-covers.mjs";
+import {
+  renderChordIntervals,
+  renderMetronome,
+  renderMidiEvents,
+  renderTabTracks,
+} from "./thumbnail-recipes/timing-covers.mjs";
 import { renderYamTiles } from "./thumbnail-recipes/yam-tiles.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const recipes = new Map([["yam-tiles", renderYamTiles]]);
+const recipes = new Map([
+  ["chord-intervals", renderChordIntervals],
+  ["conway-trace", renderConwayTrace],
+  ["darkroom", renderDarkroom],
+  ["dotfile-links", renderDotfileLinks],
+  ["matrix-product", renderMatrixProduct],
+  ["metronome", renderMetronome],
+  ["midi-events", renderMidiEvents],
+  ["mountain-ridges", renderMountains],
+  ["sequence-walk", renderSequenceWalk],
+  ["spectrogram-sweep", renderSpectrogramSweep],
+  ["tab-tracks", renderTabTracks],
+  ["wave-phases", renderWaves],
+  ["window-snap", renderWindowSnap],
+  ["yam-tiles", renderYamTiles],
+]);
 const usage = `Usage: pnpm generate:experiment-thumbnail -- --experiment <title> [options]
 
 By default, stage the cover and a comparison sheet in .cache/experiment-thumbnails/.

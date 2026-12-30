@@ -39,61 +39,73 @@ for (const colorScheme of ["light", "dark"] as const) {
       .toBe(colorScheme === "light" ? "0.08" : "0.28");
   });
 
-  test(`menu icon contrasts with both layouts in ${colorScheme} mode`, async ({
+  test(`social icons contrast with both layouts in ${colorScheme} mode`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
     for (const route of ["/", "/talks/", "/experiments/midi/"]) {
       await page.goto(route);
-      const menu = page.getByLabel("Toggle navigation");
-      await expect(menu).toBeVisible();
-      const contrast = await menu.evaluate((element) => {
-        const context = document.createElement("canvas").getContext("2d")!;
-        const luminance = (color: string) => {
-          context.clearRect(0, 0, 1, 1);
-          context.fillStyle = color;
-          context.fillRect(0, 0, 1, 1);
-          const channels = [...context.getImageData(0, 0, 1, 1).data]
-            .slice(0, 3)
-            .map((value) => {
-              const channel = value / 255;
-              return channel <= 0.04045
-                ? channel / 12.92
-                : ((channel + 0.055) / 1.055) ** 2.4;
-            });
-          return (
-            channels[0]! * 0.2126 +
-            channels[1]! * 0.7152 +
-            channels[2]! * 0.0722
-          );
-        };
-        let surface: Element | null = element;
-        let background = "rgb(255, 255, 255)";
-        while (surface) {
-          const color = getComputedStyle(surface).backgroundColor;
-          if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent") {
-            background = color;
-            break;
+      const social = page.getByRole("navigation", { name: "Social links" });
+      const links = social.getByRole("link");
+      await expect(links).toHaveCount(3);
+      const profiles = [
+        ["GitHub", "https://github.com/cmpadden"],
+        ["X", "https://x.com/coltonpadden"],
+        ["Bluesky", "https://bsky.app/profile/colton.boo"],
+      ] as const;
+      for (const [index, [name, href]] of profiles.entries()) {
+        const link = links.nth(index);
+        await expect(link).toHaveAccessibleName(name);
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toBeVisible();
+      }
+      const contrasts = await links.evaluateAll((elements) =>
+        elements.map((element) => {
+          const context = document.createElement("canvas").getContext("2d")!;
+          const luminance = (color: string) => {
+            context.clearRect(0, 0, 1, 1);
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+            const channels = [...context.getImageData(0, 0, 1, 1).data]
+              .slice(0, 3)
+              .map((value) => {
+                const channel = value / 255;
+                return channel <= 0.04045
+                  ? channel / 12.92
+                  : ((channel + 0.055) / 1.055) ** 2.4;
+              });
+            return (
+              channels[0]! * 0.2126 +
+              channels[1]! * 0.7152 +
+              channels[2]! * 0.0722
+            );
+          };
+          let surface: Element | null = element;
+          let background = "rgb(255, 255, 255)";
+          while (surface) {
+            const color = getComputedStyle(surface).backgroundColor;
+            if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent") {
+              background = color;
+              break;
+            }
+            surface = surface.parentElement;
           }
-          surface = surface.parentElement;
-        }
-        const foreground = luminance(
-          getComputedStyle(element.querySelector("svg")!).fill,
-        );
-        const backdrop = luminance(background);
-        return (
-          (Math.max(foreground, backdrop) + 0.05) /
-          (Math.min(foreground, backdrop) + 0.05)
-        );
-      });
-      expect(
-        contrast,
-        `${route} menu contrast in ${colorScheme} mode`,
-      ).toBeGreaterThanOrEqual(4.5);
-      await menu.click();
-      await expect(
-        page.getByRole("navigation", { name: "Primary navigation" }),
-      ).toBeVisible();
+          const foreground = luminance(
+            getComputedStyle(element.querySelector("svg")!).fill,
+          );
+          const backdrop = luminance(background);
+          return (
+            (Math.max(foreground, backdrop) + 0.05) /
+            (Math.min(foreground, backdrop) + 0.05)
+          );
+        }),
+      );
+      for (const contrast of contrasts) {
+        expect(
+          contrast,
+          `${route} social icon contrast in ${colorScheme} mode`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 }
@@ -126,18 +138,20 @@ test("normal navigation resets document scroll; back and anchors restore it", as
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("heading", { level: 1 }).waitFor();
-  await page.evaluate(() => window.scrollTo(0, 500));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(500);
-  await page.getByLabel("Toggle navigation").click();
-  await page
-    .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Blog", exact: true })
-    .click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Blog");
+  await navigate(page, "/");
+  const moreBlog = page.getByRole("link", { name: "More Blog", exact: true });
+  await moreBlog.scrollIntoViewIfNeeded();
+  const homeScroll = await page.evaluate(() => window.scrollY);
+  expect(homeScroll).toBeGreaterThan(0);
+  await moreBlog.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Blog", level: 1, exact: true }),
+  ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.goBack();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(500);
+  await expect(moreBlog).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(homeScroll);
   await navigate(page, "/#experiments");
   await expect
     .poll(() =>
@@ -147,7 +161,9 @@ test("normal navigation resets document scroll; back and anchors restore it", as
     )
     .toBeLessThan(100);
   await navigate(page, "/talks/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Talks");
+  await expect(
+    page.getByRole("heading", { name: "Talks", level: 1, exact: true }),
+  ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 

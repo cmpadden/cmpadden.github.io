@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
+import { experimentLinks } from "../../data/experiments.mjs";
 
 const run = (...args: string[]) =>
   spawnSync(
@@ -39,8 +40,8 @@ test("yam's recipe is repeatable and stages a comparison without publishing", as
 test("AI is opt-in and its prompt is available offline", () => {
   const args = ["--experiment", "photos.colton.boo", "--dry-run"];
   const implicit = run(...args);
-  assert.equal(implicit.status, 1);
-  assert.match(implicit.stderr, /Use --ai/);
+  assert.equal(implicit.status, 0, implicit.stderr);
+  assert.match(implicit.stdout, /Source: recipe \(darkroom\)/);
 
   const explicit = run(
     ...args,
@@ -51,6 +52,15 @@ test("AI is opt-in and its prompt is available offline", () => {
   assert.equal(explicit.status, 0, explicit.stderr);
   assert.match(explicit.stdout, /Source: AI/);
   assert.match(explicit.stdout, /Emphasize the exposure bands/);
+});
+
+test("every experiment, including hidden entries, has a local cover recipe", () => {
+  for (const { title, thumbnailRecipe } of experimentLinks) {
+    assert.ok(thumbnailRecipe, `${title} is missing a recipe`);
+    const result = run("--experiment", title, "--dry-run");
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`Source: recipe (${thumbnailRecipe})`));
+  }
 });
 
 test("staging cannot write directly to a live cover", () => {

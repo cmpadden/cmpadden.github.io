@@ -51,6 +51,7 @@ const headingId = computed(() => (props.standalone ? "blog-title" : "blog"));
         </NuxtLink>
       </li>
     </ol>
+    <SectionIndexLink v-if="!standalone" title="Blog" to="/blog/" />
   </section>
 </template>
 

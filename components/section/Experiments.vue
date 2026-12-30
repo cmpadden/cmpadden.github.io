@@ -10,11 +10,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  homepage: Boolean,
 });
 
-const links = experimentLinks;
-
-const visibleLinks = computed(() => links.filter((link) => !link.hidden));
+const visibleLinks = computed(() =>
+  experimentLinks.filter(
+    (link) => !link.hidden && !(props.homepage && link.hideOnHome),
+  ),
+);
 
 const filtered_links = computed(() => {
   if (props.limit === null || props.limit <= 0) {
@@ -28,7 +31,10 @@ const filtered_links = computed(() => {
 <template>
   <section
     class="text-foreground container"
-    :class="props.tightTop ? 'pt-3 pb-9' : 'py-9'"
+    :class="[
+      props.tightTop ? 'pt-3' : 'pt-9',
+      props.homepage ? 'pb-6' : 'pb-9',
+    ]"
   >
     <ul
       role="list"
@@ -60,5 +66,6 @@ const filtered_links = computed(() => {
         </NuxtLink>
       </li>
     </ul>
+    <SectionIndexLink v-if="homepage" title="Experiments" to="/experiments/" />
   </section>
 </template>

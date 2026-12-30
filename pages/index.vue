@@ -29,11 +29,12 @@ useHead({
 
 <template>
   <div>
-    <h1 class="sr-only">Colton Padden — Blog and experiments</h1>
-    <SectionBlogPosts class="pt-3" :articles="articles" />
-    <div class="container pt-9">
+    <h1 class="sr-only">Colton Padden — Experiments, talks, and blog</h1>
+    <div class="container pt-3">
       <SectionHeading id="experiments" title="Experiments" />
     </div>
-    <SectionExperiments :limit="9" tightTop />
+    <SectionExperiments :limit="6" homepage tightTop />
+    <SectionTalks :limit="3" class="pb-6" />
+    <SectionBlogPosts class="pb-9" :articles="articles" />
   </div>
 </template>
