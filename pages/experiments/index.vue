@@ -13,9 +13,7 @@ usePageSeo({
 <template>
   <div class="text-foreground min-h-screen py-3">
     <div class="container">
-      <h1 class="font-pixelify text-foreground text-3xl font-bold">
-        Experiments
-      </h1>
+      <SectionHeading id="experiments-title" :title="title" standalone />
     </div>
     <SectionExperiments tightTop />
   </div>

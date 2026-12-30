@@ -1,5 +1,12 @@
 export const experimentLinks = [
   {
+    title: "yam",
+    description: "A terminal multiplexer with persistent sessions",
+    link: "https://colton.foo/yam/",
+    img: "/images/previews/yam.webp",
+    thumbnailRecipe: "yam-tiles",
+  },
+  {
     title: "photos.colton.boo",
     description: "Exploration of film photography.",
     thumbnailPrompt:

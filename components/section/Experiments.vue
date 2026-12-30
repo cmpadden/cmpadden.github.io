@@ -27,47 +27,38 @@ const filtered_links = computed(() => {
 
 <template>
   <section
-    class="to-background-dark text-foreground bg-gradient-to-b from-transparent"
+    class="text-foreground container"
+    :class="props.tightTop ? 'pt-3 pb-9' : 'py-9'"
   >
-    <div
-      class="text-foreground container"
-      :class="props.tightTop ? 'pt-3 pb-9' : 'py-9'"
+    <ul
+      role="list"
+      class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <div class="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <nuxt-link
-          class="hover:text-foreground relative text-orange-500 ring-2 ring-gray-300 hover:ring-orange-500 dark:ring-white"
-          v-for="(link, index) in filtered_links"
-          :key="link.title"
+      <li v-for="(link, index) in filtered_links" :key="link.title">
+        <NuxtLink
           :to="link.link"
           :prefetch-on="{ visibility: false, interaction: true }"
+          class="group flex h-full items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:focus-visible:outline-amber-300"
         >
           <ExperimentCoverImage
             :src="link.img || '/images/placeholder.png'"
-            :alt="link.title"
+            alt=""
             :loading="index === 0 ? 'eager' : 'lazy'"
           />
-          <div
-            class="pointer-events-none absolute inset-0 bg-orange-500/10 mix-blend-color"
-          />
-          <div
-            class="absolute bottom-2 z-10 flex w-full items-center justify-center px-3"
-          >
-            <div
-              class="noise-bg w-full bg-white/90 px-7 py-3 [--noise-opacity:0.16] dark:bg-black/90"
+          <div class="min-w-0 space-y-0.5 self-center wrap-anywhere">
+            <h3
+              class="font-mono text-sm font-semibold group-hover:underline group-focus-visible:underline"
             >
-              <h3 class="text-foreground text-xl font-bold">
-                {{ link.title }}
-              </h3>
-              <div
-                class="line-clamp-1 text-sm text-gray-600 dark:text-gray-300"
-              >
-                {{ link.description }}
-              </div>
-            </div>
+              {{ link.title }}
+            </h3>
+            <p
+              class="line-clamp-2 max-w-prose text-sm text-stone-600 dark:text-stone-400"
+            >
+              {{ link.description }}
+            </p>
           </div>
-        </nuxt-link>
-      </div>
-      <!-- <MoreLink to="/experiments">More</MoreLink> -->
-    </div>
+        </NuxtLink>
+      </li>
+    </ul>
   </section>
 </template>

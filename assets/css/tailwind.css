@@ -21,6 +21,14 @@ code {
   text-shadow: none;
 }
 
+/* Keep the Nuxt dev-only onboarding widget's glow out of document overflow. */
+devframes-onboard {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 61;
+}
+
 @layer base {
   /* Prevent rubber-band bounce from exposing the area behind the fixed frame. */
   html,

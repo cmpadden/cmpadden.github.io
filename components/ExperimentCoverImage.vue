@@ -25,12 +25,12 @@ const srcset = computed(() =>
 </script>
 
 <template>
-  <div class="relative h-64 w-full overflow-hidden">
+  <div class="size-14 shrink-0 overflow-hidden sm:size-16">
     <img
-      class="h-full w-full object-cover grayscale hover:grayscale-0"
-      :src="generatedBase ? `${generatedBase}-640.webp` : props.src"
+      class="size-full object-cover grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0"
+      :src="generatedBase ? `${generatedBase}-320.webp` : props.src"
       :srcset="srcset"
-      sizes="(min-width: 1536px) 312px, (min-width: 1280px) 270px, (min-width: 1024px) 227px, (min-width: 768px) 206px, (min-width: 640px) 184px, calc(100vw - 88px)"
+      sizes="(min-width: 640px) 64px, 56px"
       :alt="props.alt"
       :loading="props.loading"
       :fetchpriority="props.loading === 'eager' ? 'high' : 'auto'"

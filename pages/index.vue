@@ -1,8 +1,13 @@
-<script setup>
-const { data: articles } = await useFetch("/api/articles", {
-  default: () => [],
-  query: { limit: 5 },
-});
+<script setup lang="ts">
+import type { BlogArticleSummary } from "../shared/types/article";
+
+const { data: articles } = await useFetch<BlogArticleSummary[]>(
+  "/api/articles",
+  {
+    default: () => [],
+    query: { limit: 5 },
+  },
+);
 
 useSeoMeta({
   title: DEFAULT_TITLE,
@@ -25,19 +30,9 @@ useHead({
 <template>
   <div>
     <h1 class="sr-only">Colton Padden — Blog and experiments</h1>
-    <div class="container pt-3">
-      <h2 id="blog" class="font-pixelify text-foreground text-3xl font-bold">
-        <a href="#blog">Blog</a>
-      </h2>
-    </div>
-    <SectionBlogPosts class="pt-3" :articles="articles" :show_dates="true" />
+    <SectionBlogPosts class="pt-3" :articles="articles" />
     <div class="container pt-9">
-      <h2
-        id="experiments"
-        class="font-pixelify text-foreground text-3xl font-bold"
-      >
-        <a href="#experiments">Experiments</a>
-      </h2>
+      <SectionHeading id="experiments" title="Experiments" />
     </div>
     <SectionExperiments :limit="9" tightTop />
   </div>

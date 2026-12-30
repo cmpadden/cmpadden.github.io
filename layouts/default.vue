@@ -1,5 +1,5 @@
 <template>
-  <div class="site-frame bg-gradient-to-b from-orange-600 to-red-600 p-3">
+  <div class="site-frame bg-white p-3 dark:bg-black">
     <main
       class="site-noise-surface noise-bg min-h-[calc(100dvh-24px)] bg-white [--noise-opacity:0.08] dark:bg-black dark:[--noise-opacity:0.28]"
     >
@@ -10,8 +10,8 @@
 </template>
 
 <style>
-/* Preserve the fixed decorative frame while letting the document own scrolling.
- * Nuxt can then reset routes, restore history positions, and follow anchors. */
+/* Only the fixed overlay draws the frame. A gradient on the scrolling wrapper
+ * would expose a second border when its bottom padding comes into view. */
 .site-frame::after {
   content: "";
   position: fixed;
