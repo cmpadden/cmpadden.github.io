@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://colton.foo</id>
     <title>Colton Padden's Blog</title>
-    <updated>2026-12-12T05:22:22.357Z</updated>
+    <updated>2026-12-30T04:57:37.613Z</updated>
     <generator>Nuxt static site generation + Feed for Node.js</generator>
     <author>
         <name>Colton Padden</name>
