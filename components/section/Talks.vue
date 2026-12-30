@@ -109,16 +109,10 @@ const resources = [
 
     <ol role="list" class="pt-1">
       <li
-        v-for="(talk, index) in visibleTalks"
+        v-for="talk in visibleTalks"
         :key="talk.title"
-        class="grid grid-cols-[1.5rem_minmax(0,1fr)] items-baseline gap-x-2 py-2 font-mono text-sm leading-snug sm:grid-cols-[1.5rem_minmax(0,1fr)_auto] sm:gap-x-3"
+        class="grid grid-cols-1 items-baseline gap-x-3 py-2 font-mono text-sm leading-snug sm:grid-cols-[minmax(0,1fr)_auto]"
       >
-        <span
-          aria-hidden="true"
-          class="text-xs text-stone-600 tabular-nums dark:text-stone-400"
-        >
-          {{ String(index + 1).padStart(2, "0") }}
-        </span>
         <div class="min-w-0 wrap-anywhere">
           <component :is="standalone ? 'h2' : 'h3'">{{ talk.title }}</component>
           <div
@@ -142,7 +136,7 @@ const resources = [
         </div>
         <time
           :datetime="talk.date.toISOString().slice(0, 10)"
-          class="col-start-2 justify-self-end text-xs whitespace-nowrap text-stone-600 tabular-nums sm:col-start-3 dark:text-stone-400"
+          class="justify-self-end text-xs whitespace-nowrap text-stone-600 tabular-nums dark:text-stone-400"
         >
           {{ talk.date.toISOString().slice(0, 10) }}
         </time>
