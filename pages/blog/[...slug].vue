@@ -108,82 +108,73 @@ useHead(() => ({
 </script>
 
 <template>
-  <div v-if="page" class="container min-h-screen pt-9">
-    <div
-      class="text-foreground mb-11 space-y-7 bg-white/40 px-8 py-7 dark:bg-black/40"
-    >
-      <div class="space-y-3">
-        <!-- title -->
-        <div class="flex">
-          <template v-if="page.cover_image || page.img">
-            <img
-              class="mr-5 h-16 w-16 shrink-0 border-2 border-black object-cover"
-              :src="page.cover_image || page.img"
-              alt=""
-              width="64"
-              height="64"
-              decoding="async"
-            />
-          </template>
-
-          <h1 class="text-2xl font-bold md:text-3xl">
-            {{ page.title }}
-          </h1>
-        </div>
-
-        <!-- Post metadata -->
-        <div
-          class="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300"
-        >
-          <NuxtTime
-            :datetime="page.date"
-            class="whitespace-nowrap tabular-nums"
-            year="numeric"
-            month="short"
-            day="2-digit"
-          />
-          <span aria-hidden="true">·</span>
-          <span>{{ page.readingTimeMinutes }} min read</span>
-        </div>
-      </div>
-
-      <!-- external banner and CTA (below title/date, above content) -->
-      <div
-        v-if="page.external_url"
-        class="flex items-center justify-between gap-5 rounded border border-orange-500/30 bg-orange-500/10 p-3"
+  <div v-if="page" class="text-foreground container py-3">
+    <article class="mx-auto max-w-[72ch] pb-9" aria-labelledby="article-title">
+      <NuxtLink
+        to="/blog/"
+        class="mb-2 inline-flex min-h-7 items-center gap-1.5 font-mono text-[13px] text-stone-700 hover:text-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:text-stone-300 dark:hover:text-amber-300 dark:focus-visible:outline-amber-300"
       >
-        <div class="text-sm text-gray-700 dark:text-gray-200">
-          The original version of this article can be found on the
+        <span aria-hidden="true">←</span> Blog
+      </NuxtLink>
 
-          <a
-            :href="page.external_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-semibold text-orange-700 dark:text-orange-300"
+      <header
+        class="flex items-start gap-3 border-b border-stone-400/60 pb-3 dark:border-stone-500/60"
+      >
+        <img
+          v-if="page.cover_image || page.img"
+          class="size-12 shrink-0 object-cover grayscale sm:size-14"
+          :src="page.cover_image || page.img"
+          alt=""
+          width="56"
+          height="56"
+          decoding="async"
+        />
+        <div class="min-w-0 space-y-2">
+          <h1
+            id="article-title"
+            class="font-mono text-xl leading-snug font-semibold wrap-anywhere sm:text-2xl"
           >
-            {{ externalSite(page) }}
-          </a>
-          blog.
+            <BlogArticleTitle :title="page.title" />
+          </h1>
+          <div
+            class="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-xs text-stone-600 tabular-nums dark:text-stone-400"
+          >
+            <time v-if="publishedDate" :datetime="publishedDate.slice(0, 10)">
+              {{ publishedDate.slice(0, 10) }}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{{ page.readingTimeMinutes }} min read</span>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <!--
-        - Remove maximum width of prose content: https://github.com/tailwindlabs/tailwindcss-typography#overriding-max-width
-      -->
-      <article
-        class="prose dark:prose-invert prose-headings:text-foreground prose-h2:mt-5 prose-h2:mb-3 prose-h3:mt-5 prose-h3:mb-3 prose-h3:text-orange-900 dark:prose-h3:text-orange-100 prose-p:my-3 prose-a:font-bold prose-a:text-orange-700 dark:prose-a:text-orange-400 prose-a:no-underline hover:prose-a:text-orange-900 dark:hover:prose-a:text-orange-200 prose-pre:bg-black/70 prose-li:my-0 max-w-[1024px] text-gray-700 dark:text-gray-300"
+      <p
+        v-if="page.external_url"
+        class="mt-4 font-mono text-xs text-stone-600 dark:text-stone-400"
       >
-        <MarkdownDocument v-if="page?.document" :value="page.document" />
-      </article>
-    </div>
+        Originally published at
+        <a
+          :href="page.external_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-amber-800 underline decoration-amber-800/40 underline-offset-3 hover:decoration-current dark:text-amber-300 dark:decoration-amber-300/40"
+          >{{ externalSite(page) }} <span aria-hidden="true">↗</span
+          ><span class="sr-only"> (opens in a new tab)</span></a
+        >.
+      </p>
+
+      <div
+        class="prose dark:prose-invert prose-headings:text-foreground prose-headings:font-mono prose-headings:font-semibold prose-h2:mt-7 prose-h2:mb-2 prose-h2:text-lg prose-h3:mt-5 prose-h3:mb-2 prose-h3:text-base prose-a:font-medium prose-a:text-amber-800 prose-a:decoration-amber-800/40 prose-a:underline-offset-3 hover:prose-a:decoration-current dark:prose-a:text-amber-300 dark:prose-a:decoration-amber-300/40 mt-5 max-w-none text-stone-700 dark:text-stone-300"
+      >
+        <MarkdownDocument v-if="page.document" :value="page.document" />
+      </div>
+    </article>
   </div>
 </template>
 
-<style>
-/*
- * Keep code block line boxes compact when syntax highlighting wraps lines.
- */
-pre code .line {
+<style scoped>
+/* Keep syntax-highlighted line boxes compact. */
+:deep(pre code .line) {
   min-height: 0.25rem !important;
 }
 </style>
