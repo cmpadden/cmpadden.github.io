@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{$ as e,L as t,P as n,Y as r,j as i,t as a}from"#entry";import{t as o}from"./BmP83cE4.js";var s={},c={class:`bg-background font-display container flex min-h-screen flex-col`};function l(o,s){return r(),n(`div`,null,[t(a),i(`main`,c,[e(o.$slots,`default`)])])}var u=o(s,[[`render`,l]]);export{u as default};

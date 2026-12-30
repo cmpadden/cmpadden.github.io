@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{$ as e,L as t,P as n,Y as r,j as i,t as a}from"#entry";import{t as o}from"./BmP83cE4.js";var s={},c={class:`site-frame bg-white p-3 dark:bg-black`},l={class:`site-noise-surface noise-bg min-h-[calc(100dvh-24px)] bg-white [--noise-opacity:0.08] dark:bg-black dark:[--noise-opacity:0.28]`};function u(o,s){return r(),n(`div`,c,[i(`main`,l,[t(a),e(o.$slots,`default`)])])}var d=o(s,[[`render`,u]]);export{d as default};

@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{t as e}from"./CJ2SFQ0d.js";import{M as t,Y as n}from"#entry";import{t as r}from"./5zXOQc6_.js";var i={__name:`talks`,setup(i){return e({title:`Talks`,description:`Talks, slide decks, videos, and demos from Colton Padden on data engineering, AI applications, Dagster, and developer education.`,path:`/talks`}),(e,i)=>(n(),t(r,{standalone:``,class:`py-3`}))}};export{i as default};
